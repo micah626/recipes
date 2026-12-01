@@ -359,7 +359,7 @@ window.RECIPES = [
   tips: [
     "No air fryer: bake on a sprayed sheet pan at 425°F for 18–22 minutes, flipping halfway.",
     "Cook about 1⅓ cups dry rice to get 1,050g cooked.",
-    "Ayam's sweet chili sauce is Australian; any light or reduced-sugar sweet chili sauce works (regular adds calories).",
+    "Any reduced-sugar sweet chili sauce works.",
     "Potato starch can be swapped for cornstarch."
   ]
 },
