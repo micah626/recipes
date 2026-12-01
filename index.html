@@ -161,8 +161,8 @@ input[type=checkbox]:checked+span{color:var(--muted);text-decoration-color:curre
 </head>
 <body>
 <div id="app"></div>
-<script>window.APP_V="1795541043"</script>
-<script src="recipes.js?v=1795541043"></script>
+<script>window.APP_V="1796157914"</script>
+<script src="recipes.js?v=1796157914"></script>
 <script>
 {
 const R = window.RECIPES || [];
@@ -252,10 +252,10 @@ function renderRecipe(r){
         </div>
         <button class="sv-reset" id="sv-reset" type="button" hidden>Reset to ${esc(r.serves)}</button>
       </div>
-      ${r.choice?`<div class="opt-row"><span class="opt-label">${esc(r.choice.label)}</span><div class="seg" role="group" aria-label="${esc(r.choice.label)}">
-        ${Object.entries(r.choice.options).map(([k,o])=>`<button type="button" data-opt="${k}" aria-pressed="false">${esc(o.name)}</button>`).join("")}
-      </div></div>
-      <p class="swap-note" id="swap-note" hidden></p>`:""}
+      ${choicesOf(r).map((c,ci)=>`<div class="opt-row"><span class="opt-label">${esc(c.label)}</span><div class="seg" role="group" aria-label="${esc(c.label)}">
+        ${Object.entries(c.options).map(([k,o])=>`<button type="button" data-ci="${ci}" data-opt="${k}" aria-pressed="false">${esc(o.name)}</button>`).join("")}
+      </div></div>`).join("")}
+      ${choicesOf(r).length?`<p class="swap-note" id="swap-note" hidden></p>`:""}
       <div class="actions">
         ${"wakeLock" in navigator?`<button class="pill" id="wake" type="button" aria-pressed="false">${icon.sun}Keep screen on</button>`:""}
         <button class="pill" id="reset" type="button">${icon.reset}Clear checkmarks</button>
@@ -315,31 +315,45 @@ function renderRecipe(r){
   const SV = store.get("recipeServings");
   const base = r.serves, maxServ = Math.max(20, base*4);
   let serv = Math.min(maxServ, Math.max(1, +SV[r.id] || base));
-  // Recipe options (dark/white chicken, mozzarella/ricotta...). The recipe is written for r.choice.base;
-  // other options swap text, add grocery lines, and replace macros.
-  const CO = store.get("recipeChoice"), OLD = store.get("recipeChicken");
-  let pick = r.choice ? [CO[r.id], OLD[r.id]].find(k => k && r.choice.options[k]) || r.choice.base : null;
-  const swap = () => r.choice && pick !== r.choice.base ? r.choice.options[pick] : null;
+  // Recipe options (Rice: with/without, Chicken: dark/white, Cheese layer...). Each switch's `base` is what the recipe
+  // is written for; other options swap text (swapping to "" removes a grocery line or tip), add grocery lines and
+  // change macros. Picks are saved per recipe and switch label.
+  const CH = choicesOf(r), CO = store.get("recipeChoice"), OLD = store.get("recipeChicken");
+  const picks = CH.map(c => [CO[r.id + ":" + c.label], CO[r.id], OLD[r.id]].find(k => k && c.options[k]) || c.base);
+  const active = () => CH.map((c,ci) => picks[ci] !== c.base ? [c.options[picks[ci]], picks[ci]] : null).filter(Boolean);
   // {n} = number of servings, {per} = one share of it ("divide by {n}", "add {per} of the beef")
-  const txt = t => { const sw = swap(); t = sw && sw.replace ? sw.replace.reduce((a,[x,y]) => a.split(x).join(y), t) : t;
+  const txt = t => { for(const [o] of active()) if(o.replace) t = o.replace.reduce((a,[x,y]) => a.split(x).join(y), t);
     return t.replace(/\{n\}/g, serv).replace(/\{per\}/g, PER[serv] || "1/" + serv); };
   const grocGroups = () => {
-    const sw = swap(), gs = r.groceries.map((g,gi) => [g[0], g[1].map((it,ii) => [`g${gi}-${ii}`, it])]);
-    if(sw && sw.add) sw.add.forEach(([grp, it], j) => {
+    const gs = r.groceries.map((g,gi) => [g[0], g[1].map((it,ii) => [`g${gi}-${ii}`, it])]);
+    for(const [o, key] of active()) if(o.add) o.add.forEach(([grp, it], j) => {
       let g = gs.find(x => x[0] === grp); if(!g) gs.push(g = [grp, []]);
-      g[1].push([`${pick}-a${j}`, it]);
+      g[1].push([`${key}-a${j}`, it]);
     });
-    return gs;
+    return gs.map(([n, its]) => [n, its.filter(([, it]) => txt(it).trim())]).filter(([, its]) => its.length);
+  };
+  // Macros: start from the recipe's and add each picked option's difference from it ("~" if any option's is estimated)
+  const macrosNow = () => {
+    const act = active().filter(([o]) => o.macros), num = v => parseFloat(String(v).replace(/[^\d.]/g, ""));
+    const out = {};
+    for(const [k] of MACROS){
+      if(!m[k]) continue;
+      let v = num(m[k]), approx = /^~/.test(m[k]);
+      for(const [o] of act) if(o.macros[k]){ v += num(o.macros[k]) - num(m[k]); approx = approx || /^~/.test(o.macros[k]); }
+      out[k] = act.some(([o]) => o.macros[k]) ? (approx ? "~" : "") + Math.round(v) + (/g$/.test(m[k]) ? "g" : "") : m[k];
+    }
+    return [out, act.map(([o]) => o.name.toLowerCase()), act.some(([o]) => Object.values(o.macros).some(x => /^~/.test(x)))];
   };
   const applyServings = () => {
-    const sw = swap(), mm = (sw && sw.macros) || m;
+    const [mm, names, est] = macrosNow();
     const st = MACROS.filter(([k])=>mm[k]).map(([k,l])=>[l,mm[k]]);
-    view.querySelector("#statsBox").innerHTML = st.length ? `<div class="stats" style="--n:${st.length}">${st.map(([l,v])=>`<div class="stat"><span class="v">${esc(v)}</span><span class="k">${l}</span></div>`).join("")}</div><p class="stats-note">Nutrition is per serving${sw && sw.macros ? ", estimated for " + sw.name.toLowerCase() : ""}.</p>` : "";
-    if(r.choice){
-      view.querySelectorAll("[data-opt]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.opt === pick)));
-      const note = view.querySelector("#swap-note"); note.hidden = !(sw && sw.tip); if(sw && sw.tip) note.textContent = sw.tip;
-      if(pick === r.choice.base) delete CO[r.id]; else CO[r.id] = pick;
-      delete OLD[r.id]; store.set("recipeChoice", CO); store.set("recipeChicken", OLD);
+    view.querySelector("#statsBox").innerHTML = st.length ? `<div class="stats" style="--n:${st.length}">${st.map(([l,v])=>`<div class="stat"><span class="v">${esc(v)}</span><span class="k">${l}</span></div>`).join("")}</div><p class="stats-note">Nutrition is per serving${names.length ? ", for " + names.join(" and ") + (est ? " (estimated)" : "") : ""}.</p>` : "";
+    if(CH.length){
+      view.querySelectorAll("[data-opt]").forEach(b => b.setAttribute("aria-pressed", String(picks[+b.dataset.ci] === b.dataset.opt)));
+      const tips = active().map(([o]) => o.tip).filter(Boolean), note = view.querySelector("#swap-note");
+      note.hidden = !tips.length; note.textContent = tips.join(" ");
+      CH.forEach((c,ci) => { const k = r.id + ":" + c.label; if(picks[ci] === c.base) delete CO[k]; else CO[k] = picks[ci]; });
+      delete CO[r.id]; delete OLD[r.id]; store.set("recipeChoice", CO); store.set("recipeChicken", OLD);
     }
     const stepHTML = r.steps.map(s => md(txt(s[1])));
     const f = serv / base;
@@ -364,7 +378,7 @@ function renderRecipe(r){
   };
   view.querySelectorAll(".sv-btn").forEach(b => b.addEventListener("click", () => { serv = Math.min(maxServ, Math.max(1, serv + +b.dataset.d)); applyServings(); }));
   view.querySelector("#sv-reset").addEventListener("click", () => { serv = base; applyServings(); });
-  view.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => { pick = b.dataset.opt; applyServings(); }));
+  view.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => { picks[+b.dataset.ci] = b.dataset.opt; applyServings(); }));
   applyServings();
 
   const wake = view.querySelector("#wake");
@@ -392,6 +406,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && wan
 // is never faster than half of it); the rest (baking, simmering, boiling water) stays the same.
 const fmtMin = m => { m = Math.max(5, Math.round(m / 5) * 5); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} hr${r ? " " + r + " min" : ""}` : `${m} min`; };
 const timeFor = (r, f = 1) => typeof r.time === "string" ? r.time : fmtMin(r.time.total - r.time.scales + r.time.scales * Math.max(f, .5));
+const choicesOf = r => r.choices || (r.choice ? [r.choice] : []);
 const PER = {1:"all",2:"½",3:"⅓",4:"¼",5:"⅕",6:"⅙",7:"⅐",8:"⅛",9:"⅑",10:"⅒"};
 const fmtTime = t => t.replace(/(\d+)\s*h\b/g, "$1 hr").replace(/(\d+)\s*m\b/g, "$1 min").replace(/(\d+)\s*s\b/g, "$1 sec");
 

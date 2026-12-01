@@ -72,11 +72,14 @@ Tile colors already in use: `#b8261c` (red), `#9a5b13` (amber), `#3f6b2a` (green
 
 ### Recipe options (switches)
 
-A recipe can have one `choice` field, which adds a switch to the page (e.g. Chicken: Dark meat / White meat,
-Cheese layer: Extra mozzarella / Ricotta). `base` is the option the recipe is written for. Every other option can:
-- `replace`: exact, case-sensitive text swaps applied to groceries, steps and tips (swap a tip to "" to hide it);
+A recipe can have a `choice` field, which adds a switch to the page (e.g. Chicken: Dark meat / White meat,
+Cheese layer: Extra mozzarella / Ricotta), or `choices: [ ... ]` for more than one (e.g. Rice: With rice / No rice,
+then Chicken). `base` is the option the recipe is written for. Every other option can:
+- `replace`: exact, case-sensitive text swaps applied to groceries, steps and tips (swap a whole grocery line or tip
+  to "" to hide it);
 - `add`: extra grocery lines, `[group name, item]` (a new group is created if the name doesn't exist);
-- `macros`: estimated nutrition for that option (mark with "~");
+- `macros`: nutrition with that option (mark estimates with "~"). With several switches the page adds up each
+  option's difference from the recipe's macros (no rice -195 cal + dark meat +2 cal);
 - `tip`: one line shown under the switch.
 
 ```js
@@ -97,7 +100,7 @@ choice: {
 
 Every chicken recipe gets the Dark/White meat switch. Estimate the swapped macros from USDA raw values per 100 g
 (thigh meat only: 121 kcal, 19.7 g protein, 4.1 g fat; breast meat only: 120 kcal, 22.5 g protein, 2.6 g fat) times
-the chicken per serving; carbs don't change. The pick is remembered per recipe (localStorage `recipeChoice`).
+the chicken per serving; carbs don't change. Picks are remembered per recipe and switch (localStorage `recipeChoice`).
 
 If the owner doesn't give a total time, estimate one from the steps (count hands-on prep like chopping, and don't add
 up steps that happen at the same time, e.g. "while the rice cooks"), round to 5 minutes, and tell them it's an estimate.

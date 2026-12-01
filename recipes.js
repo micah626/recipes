@@ -313,7 +313,22 @@ window.RECIPES = [
   serves: 7,
   time: { total: 80, scales: 55 },   // dicing and coating the chicken, air frying in batches, portioning
   macros: { cal: "544", protein: "54g" },
-  choice: {                        // written for white meat; how to switch to dark meat
+  choices: [{                      // written with rice; how to make it chicken only
+    label: "Rice",
+    base: "rice",
+    options: {
+      rice: { name: "With rice" },
+      none: {
+        name: "No rice",
+        replace: [
+          ["White rice, about **1⅓ cups** dry", ""],
+          ["Cook about 1⅓ cups dry rice to get 1,050g cooked.", ""],
+          ["Split **2.31 pounds cooked white rice** into **7 containers** (150g each, about ¾ cup), top with the chicken and sprinkle", "Split the chicken into **7 containers** and sprinkle"]
+        ],
+        macros: { cal: "349", protein: "50g" }
+      }
+    }
+  }, {                             // written for white meat; how to switch to dark meat
     label: "Chicken",
     base: "white",
     options: {
@@ -325,7 +340,7 @@ window.RECIPES = [
       },
       white: { name: "White meat" }
     }
-  },
+  }],
   groceries: [
     ["Meat & eggs", ["Chicken breast, **3.09 pounds**", "Large eggs, **2**"]],
     ["Produce", ["Garlic, **4 cloves**", "Green onion, for topping (optional)", "Red chili, for topping (optional)"]],
@@ -342,12 +357,10 @@ window.RECIPES = [
     ["Portion it out", "Split **2.31 pounds cooked white rice** into **7 containers** (150g each, about ¾ cup), top with the chicken and sprinkle with sesame seeds, sliced green onion and sliced red chili if you like. Cool before sealing."]
   ],
   tips: [
-    "Chicken only (no rice): about 349 cal and 50g protein per serving.",
     "No air fryer: bake on a sprayed sheet pan at 425°F for 18–22 minutes, flipping halfway.",
     "Cook about 1⅓ cups dry rice to get 1,050g cooked.",
     "Ayam's sweet chili sauce is Australian; any light or reduced-sugar sweet chili sauce works (regular adds calories).",
-    "Potato starch can be swapped for cornstarch.",
-    "The chili flake amount isn't given; ½ tsp is a starting point."
+    "Potato starch can be swapped for cornstarch."
   ]
 },
 {
