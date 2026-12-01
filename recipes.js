@@ -351,7 +351,7 @@ window.RECIPES = [
     ["Marinate the chicken", "In a big bowl, mix **3.09 pounds chicken breast**, diced with **2 large eggs**, **1 teaspoon onion powder**, **1 teaspoon garlic powder**, **0.5 teaspoons white pepper** and **0.38 cups low-sodium soy sauce** (marinade) until every piece is coated. Let it sit about 10 minutes."],
     ["Coat in starch", "Put **8.82 ounces potato starch** (about 80g sticks) in a separate bowl. Toss the chicken in it in batches, pressing so it sticks, and shake off the extra."],
     ["Crisp the chicken", "Spray with cooking spray and air fry at 400°F for about 12–15 minutes, shaking and spraying again halfway, until golden and crispy and 165°F inside. Do it in batches so the basket isn't crowded.", "14m"],
-    ["Steam the bok choy", "While the chicken air fries, halve **7 baby bok choy** lengthwise and rinse out any grit between the leaves. Steam them in a steamer basket over simmering water (or in a covered pan with about ½ inch of water) for 3–4 minutes, until the stems are just tender and the leaves are bright green.", "3m 30s"],
+    ["Sear the bok choy", "While the chicken air fries, halve **7 baby bok choy** lengthwise and rinse out any grit between the leaves. Heat the large pan you'll use for the glaze over medium-high with a little cooking spray. Lay the bok choy cut side down (in batches if needed) and leave it about 2 minutes, until golden. Add 2–3 tablespoons of water, cover right away and cook 1–2 minutes more, until the stems are just tender. Take it out and keep the pan for the glaze.", "4m"],
     ["Start the glaze", "In a large pan over medium heat with a little cooking spray, cook **4 garlic cloves**, minced for 30 seconds. Add **0.38 cups low-sodium soy sauce** (glaze), **0.38 cups water** (glaze), **8.82 ounces light sweet chili sauce**, **3.17 ounces honey**, **0.71 ounces sriracha** and **0.5 teaspoons red pepper flakes** and bring to a simmer.", "1m"],
     ["Thicken it", "Stir **5 grams cornstarch** into **0.42 cups cold water** (slurry), pour it in and simmer 1–2 minutes until glossy and sticky.", "2m"],
     ["Glaze the chicken", "Turn off the heat, add the crispy chicken and toss until fully coated."],
@@ -361,7 +361,7 @@ window.RECIPES = [
     "No air fryer: bake on a sprayed sheet pan at 425°F for 18–22 minutes, flipping halfway.",
     "Cook about 1⅓ cups dry rice to get 1,050g cooked.",
     "Any reduced-sugar sweet chili sauce works.",
-    "For meal prep, steam the bok choy a minute less so it stays crisp when you reheat it. A splash of low-sodium soy sauce and a few drops of sesame oil on it is a nice touch.",
+    "For meal prep, take the bok choy off while the stems still have a little crunch so it doesn't go soft when you reheat it. A splash of low-sodium soy sauce in the water is a nice touch.",
     "Bok choy adds only about 10 calories and 1g protein per serving, so the nutrition above barely changes.",
     "Potato starch can be swapped for cornstarch."
   ]
